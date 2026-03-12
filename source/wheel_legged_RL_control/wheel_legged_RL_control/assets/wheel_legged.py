@@ -19,7 +19,7 @@ WHEEL_LEGGED_CFG = ArticulationCfg(
             max_depenetration_velocity=1.0,
         ),
         articulation_props=sim_utils.ArticulationRootPropertiesCfg(
-            enabled_self_collisions=False, 
+            enabled_self_collisions=True, 
             # fix_root_link=False,
         ),
     ),
@@ -32,9 +32,10 @@ WHEEL_LEGGED_CFG = ArticulationCfg(
     ),
     soft_joint_pos_limit_factor=0.9,
     actuators={
-        "legs": ImplicitActuatorCfg(
+        "active_legs": ImplicitActuatorCfg(
             joint_names_expr=[
-                ".*_leg_.*_joint",
+                ".*_leg_0_joint",
+                ".*_leg_1_joint",
             ],
             effort_limit_sim={
                 ".*_leg_0_joint": 11.0, # 大腿 控制髋关节旋转
@@ -54,6 +55,34 @@ WHEEL_LEGGED_CFG = ArticulationCfg(
             },
             armature={
                 ".*_leg_.*_joint": 0.01,
+            },
+        ),
+        "passive_legs": ImplicitActuatorCfg(
+            joint_names_expr=[
+                "(?!.*_leg_[01]_joint).*_leg_.*_joint"
+            ],
+            stiffness=0.0,
+            damping=0.5,
+            armature=0.01,
+        ),
+        "wheels": ImplicitActuatorCfg(
+            joint_names_expr=[
+                ".*_wheel_joint",
+            ],
+            effort_limit_sim={
+                ".*_wheel_joint": 3.0,
+            },
+            velocity_limit_sim={
+                ".*_wheel_joint": 60.0,
+            },
+            stiffness={
+                ".*_wheel_joint": 40.0,
+            },
+            damping={
+                ".*_wheel_joint": 1.0,
+            },
+            armature={
+                ".*_wheel_joint": 0.01,
             },
         ),
     },
