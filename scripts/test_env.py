@@ -43,7 +43,7 @@ from isaaclab.sim import SimulationContext
 # Pre-defined configs
 ##
 
-from source.assets import WHEEL_LEGGED_CFG
+from wheel_legged_RL_control.assets.wheel_legged import WHEEL_LEGGED_CFG
 
 
 def design_scene(sim: sim_utils.SimulationContext) -> tuple[list, torch.Tensor]:
@@ -83,7 +83,7 @@ def run_simulator(sim: sim_utils.SimulationContext, robots: list[Articulation], 
     # Simulate physics
     while simulation_app.is_running():
         # reset
-        if count % 20000 == 0:
+        if count % 200 == 0:
             # reset counters
             sim_time = 0.0
             count = 0

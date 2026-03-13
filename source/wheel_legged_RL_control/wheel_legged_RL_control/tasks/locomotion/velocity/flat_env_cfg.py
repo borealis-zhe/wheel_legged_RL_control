@@ -91,8 +91,8 @@ class WLFlatObservationsCfg:
             noise=Unoise(n_min=-0.05, n_max=0.05),
         )
         velocity_commands = ObsTerm(func=mdp.generated_commands, params={"command_name": "base_velocity"})
-        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel, noise=Unoise(n_min=-0.01, n_max=0.01), params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint"])})
-        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel, noise=Unoise(n_min=-0.3, n_max=0.3), params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint"])})
+        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel, noise=Unoise(n_min=-0.01, n_max=0.01), params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint", ".*_wheel_joint"])})
+        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel, noise=Unoise(n_min=-0.3, n_max=0.3), params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint", ".*_wheel_joint"])})
         actions = ObsTerm(func=mdp.last_action)
 
 
@@ -108,8 +108,8 @@ class WLFlatObservationsCfg:
         base_ang_vel = ObsTerm(func=mdp.base_ang_vel)
         projected_gravity = ObsTerm(func=mdp.projected_gravity)
         velocity_commands = ObsTerm(func=mdp.generated_commands, params={"command_name": "base_velocity"})
-        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint"])})
-        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint"])})
+        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint", ".*_wheel_joint"])})
+        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint", ".*_wheel_joint"])})
         actions = ObsTerm(func=mdp.last_action)
         feet_contact = ObsTerm(func=mdp.feet_contact, params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_wheel_link"), "asset_cfg": SceneEntityCfg("robot", body_names=".*_wheel_link")})
 
@@ -198,8 +198,10 @@ class WLFlatRewardsCfg:
     flat_orientation_l2 = RewTerm(func=mdp.flat_orientation_l2, weight=-2.0, params={"asset_cfg": SceneEntityCfg("robot", body_names="base_link")})
     track_lin_vel_xy_exp = RewTerm(func=mdp.track_lin_vel_xy_yaw_frame_exp, weight=2.0, params={"std": 0.5, "command_name": "base_velocity",})
     track_ang_vel_z_exp = RewTerm(func=mdp.track_ang_vel_z_world_exp, weight=2.0, params={"command_name": "base_velocity", "std": 0.5})
-    base_height_l2 = RewTerm(func=mdp.base_height_l2, weight=-1.0, params={"target_height": 0.2, "asset_cfg": SceneEntityCfg("robot", body_names="base_link")})
-    wheel_vel_reward = RewTerm(func=mdp.joint_vel_l2, weight=0.2, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_wheel_joint"])})
+    lin_vel_z_l2 = RewTerm(func=mdp.lin_vel_z_l2, weight=-1.0) # 惩罚z轴速度，防止一蹦一蹦的
+    base_height_l2 = RewTerm(func=mdp.base_height_l2, weight=-1.0, params={"target_height": 0.3, "asset_cfg": SceneEntityCfg("robot", body_names="base_link")})
+    # wheel_vel_reward = RewTerm(func=mdp.joint_vel_l2, weight=0.2, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_wheel_joint"])})
+    joint_deviation = RewTerm(func=mdp.joint_deviation_l1, weight=-0.5, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_[01]_joint"])})
     leg_action_rate_l2 = RewTerm(func=mdp.specific_action_rate_l2, weight=-0.5, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_[01]_joint"])})
 
     dof_acc_l2 = RewTerm(func=mdp.joint_acc_l2, weight=-2.5e-7)
