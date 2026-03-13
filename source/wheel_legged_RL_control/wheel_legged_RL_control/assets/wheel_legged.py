@@ -76,10 +76,10 @@ WHEEL_LEGGED_CFG = ArticulationCfg(
                 ".*_wheel_joint": 60.0,
             },
             stiffness={
-                ".*_wheel_joint": 40.0,
+                ".*_wheel_joint": 0.0,
             },
             damping={
-                ".*_wheel_joint": 1.0,
+                ".*_wheel_joint": 5.0,
             },
             armature={
                 ".*_wheel_joint": 0.01,

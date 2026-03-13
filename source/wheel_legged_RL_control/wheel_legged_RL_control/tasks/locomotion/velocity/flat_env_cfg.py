@@ -71,7 +71,8 @@ class WLFlatSceneCfg(InteractiveSceneCfg):
 class WLFlatActionsCfg:
     """Action specifications for the MDP."""
 
-    joint_pos = mdp.JointPositionActionCfg(asset_name="robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint", ".*_wheel_joint"], scale=0.2, use_default_offset=True)
+    joint_pos = mdp.JointPositionActionCfg(asset_name="robot", joint_names=[".*_leg_0_joint", ".*_leg_1_joint"], scale=0.2, use_default_offset=True)
+    wheel_vel = mdp.JointVelocityActionCfg(asset_name="robot", joint_names=[".*_wheel_joint"], scale=15.0)
     # NOTE 如果用力控会怎么样？ JointEffortActionCfg
 
 
@@ -198,9 +199,10 @@ class WLFlatRewardsCfg:
     track_lin_vel_xy_exp = RewTerm(func=mdp.track_lin_vel_xy_yaw_frame_exp, weight=2.0, params={"std": 0.5, "command_name": "base_velocity",})
     track_ang_vel_z_exp = RewTerm(func=mdp.track_ang_vel_z_world_exp, weight=2.0, params={"command_name": "base_velocity", "std": 0.5})
     base_height_l2 = RewTerm(func=mdp.base_height_l2, weight=-1.0, params={"target_height": 0.2, "asset_cfg": SceneEntityCfg("robot", body_names="base_link")})
+    wheel_vel_reward = RewTerm(func=mdp.joint_vel_l2, weight=0.2, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_wheel_joint"])})
+    leg_action_rate_l2 = RewTerm(func=mdp.specific_action_rate_l2, weight=-0.5, params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_leg_[01]_joint"])})
 
     dof_acc_l2 = RewTerm(func=mdp.joint_acc_l2, weight=-2.5e-7)
-    action_rate_l2 = RewTerm(func=mdp.action_rate_l2, weight=-0.1)
     undesired_contacts = RewTerm(func=mdp.undesired_contacts, weight=-1.0, params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="(?!.*_wheel_link).*"), "threshold": 1.0})
 
 
